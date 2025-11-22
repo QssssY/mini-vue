@@ -47,7 +47,7 @@ effect(() => {
   }
 })) */
 
-const count = (window.count = reactive({ value: 1 }))
+/* const count = (window.count = reactive({ value: 1 }))
 const double = computed(() => {
   console.log('double computed')
   return count.value * 2
@@ -62,4 +62,33 @@ effect(() => {
 })
 
 console.log('--- 修改 count ---')
-// count.value = 2 // 观察是否所有计算属性都正确更新
+// count.value = 2 // 观察是否所有计算属性都正确更新 */
+
+// 在调用 render 前添加检查
+
+import { render, h, Text, Fragment } from './runtime';
+const vnode = h(
+  'div',
+  {
+    class: 'a b',
+    style: {
+      border: '1px solid',
+      fontSize: '14px',
+    },
+    onClick: () => console.log('click'),
+    id: 'foo',
+    checked: '',
+    custom: false,
+  },
+  [
+    h('ul', null, [
+      h('li', { style: { color: 'red' } }, 1),
+      h('li', null, 2),
+      h('li', { style: { color: 'blue' } }, 3),
+      h(Fragment, null, [h('li', null, '4'), h('li')]),
+      h('li', null, [h(Text, null, 'hello world')]),
+    ]),
+  ]
+);
+
+render(vnode, document.body);
