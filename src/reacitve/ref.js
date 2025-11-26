@@ -12,7 +12,7 @@ export function ref(value) {
 }
 
 //ref对象才有__isRef属性
-function isRef(value) {
+export function isRef(value) {
   return !!(value && value.__isRef)
 }
 
