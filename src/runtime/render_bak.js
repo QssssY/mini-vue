@@ -36,7 +36,9 @@ function mountFragment(vnode, container) {
   mountChildren(vnode, container)
 }
 
-function mountComponent(vnode, container) { }
+function mountComponent(vnode, container) {
+  //todo
+}
 
 /* {
   class: 'a b',

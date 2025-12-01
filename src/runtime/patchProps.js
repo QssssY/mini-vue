@@ -8,18 +8,34 @@ export function patchProps(oldProps, newProps, el) {
   oldProps = oldProps || {}
   newProps = newProps || {}
   //遍历新属性，设置或更新
-  for (const key in newProps) {
-    const prev = oldProps[key]
-    const next = newProps[key]
-    if (prev !== next) {
-      patchDomProp(prev, next, key, el)// 有变化，更新属性
+  if (newProps) {
+    for (const key in newProps) {
+      /* 
+        在虚拟 DOM 渲染逻辑中需要忽略 key 属性，
+        核心原因是 key 是虚拟 DOM 内部用于优化更新的标识，而非 DOM 元素的实际属性
+      */
+      // 忽略 key 属性，不将其渲染到 DOM
+      if (key === 'key') {
+        continue
+      }
+      const prev = oldProps[key]
+      const next = newProps[key]
+      if (prev !== next) {
+        patchDomProp(prev, next, key, el)// 有变化，更新属性
+      }
     }
   }
 
   //遍历旧属性，移除新属性中不存在的
-  for (const key in oldProps) {
-    if (newProps[key] == null) { // 新属性中没有或为null
-      patchDomProp(oldProps[key], null, key, el)
+  if (oldProps) {
+    for (const key in oldProps) {
+      // 忽略 key 属性 因为key是虚拟dom比对的标识
+      if (key === 'key') {
+        continue
+      }
+      if (newProps[key] == null) { // 新属性中没有或为null
+        patchDomProp(oldProps[key], null, key, el)
+      }
     }
   }
 }
