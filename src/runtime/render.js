@@ -1,7 +1,9 @@
 import { ShapeFlags } from "./vnode"
 import { patchProps } from "./patchProps"
+import { mountComponent } from './component'
 
 export function render(vnode, container) {
+
   const prevNode = container._vnode
   if (!vnode) {
     if (prevNode) {
@@ -25,46 +27,56 @@ function unmount(vnode) {
   }
 }
 
-//n1是上一个虚拟dom，n2是当前传入的虚拟dom
-function patch(n1, n2, container, anchor) {
+//prevVNode是上一个虚拟dom，nextVNode是当前传入的虚拟dom
+export function patch(prevVNode, nextVNode, container, anchor) {
   //检查是否是相同类型的vnode
-  if (n1 && !isSameVNode(n1, n2)) {
+  if (prevVNode && !isSameVNode(prevVNode, nextVNode)) {
     // 不同类型，先卸载旧的，再挂载新的
-    anchor = (n1.anchor || n1.el).nextSibling // 记录插入位置
-    unmount(n1) // 卸载旧节点
-    n1 = null // 标记为没有旧节点（全新挂载）
+    anchor = (prevVNode.anchor || prevVNode.el).nextSibling // 记录插入位置
+    unmount(prevVNode) // 卸载旧节点
+    prevVNode = null // 标记为没有旧节点（全新挂载）
   }
   //根据新vnode的类型进行不同的处理
-  const { shapeFlag } = n2
+  const { shapeFlag } = nextVNode
   if (shapeFlag & ShapeFlags.COMPONENT) {
-    processComponent(n1, n2, container, anchor)  // 处理组件
+    processComponent(prevVNode, nextVNode, container, anchor)  // 处理组件
   } else if (shapeFlag & ShapeFlags.TEXT) {
-    processText(n1, n2, container, anchor) // 处理文本节点
+    processText(prevVNode, nextVNode, container, anchor) // 处理文本节点
   } else if (shapeFlag & ShapeFlags.FRAGMENT) {
-    processFragment(n1, n2, container, anchor)  // 处理Fragment
+    processFragment(prevVNode, nextVNode, container, anchor)  // 处理Fragment
   } else {
-    processElement(n1, n2, container, anchor) // 处理普通元素
+    processElement(prevVNode, nextVNode, container, anchor) // 处理普通元素
   }
 }
 
 
-function processComponent(n1, n2, container, anchor) {
-  //todo
+function processComponent(prevVNode, nextVNode, container, anchor) {
+  if (prevVNode) {
+    updateComponent(prevVNode, nextVNode)
+  } else {
+    mountComponent(nextVNode, container, anchor)
+  }
 }
 
 function unmountComponent(vnode) {
-  //todo
+  unmount(vnode.component.subTree)
 }
 
-function processFragment(n1, n2, container, anchor) {
-  const fragmentStartAnchor = (n2.el = n1 ? n1.el : document.createTextNode(''))
-  const fragmentEndAnchor = (n2.anchor = n1 ? n1.anchor : document.createTextNode(''))
-  if (n1) {
-    patchChildren(n1, n2, container, fragmentEndAnchor)
+function updateComponent(prevVNode, nextVNode) {
+  nextVNode.component = prevVNode.component // 复用组件实例
+  nextVNode.component.next = nextVNode
+  nextVNode.component.update() // 触发组件更新
+}
+
+function processFragment(prevVNode, nextVNode, container, anchor) {
+  const fragmentStartAnchor = (nextVNode.el = prevVNode ? prevVNode.el : document.createTextNode(''))
+  const fragmentEndAnchor = (nextVNode.anchor = prevVNode ? prevVNode.anchor : document.createTextNode(''))
+  if (prevVNode) {
+    patchChildren(prevVNode, nextVNode, container, fragmentEndAnchor)
   } else {
     container.insertBefore(fragmentStartAnchor, anchor)
     container.insertBefore(fragmentEndAnchor, anchor)
-    mountChildren(n2.children, container, fragmentEndAnchor)
+    mountChildren(nextVNode.children, container, fragmentEndAnchor)
   }
 }
 
@@ -80,12 +92,14 @@ function unmountFragment(vnode) {
   parentNode.removeChild(end)
 }
 
-function processText(n1, n2, container, anchor) {
-  if (n1) {
-    n2.el = n1.el
-    n1.el.textContent = n2.children
+function processText(prevVNode, nextVNode, container, anchor) {
+  if (prevVNode) {
+    if (prevVNode.children !== nextVNode.children) { // 先比较内容是否相同
+      prevVNode.el.textContent = nextVNode.children // 不同才更新
+    }
+    nextVNode.el = prevVNode.el
   } else {
-    mountTextNode(n2, container, anchor)
+    mountTextNode(nextVNode, container, anchor)
   }
 }
 
@@ -96,23 +110,23 @@ function mountTextNode(vnode, container, anchor) {
   vnode.el = textNode
 }
 
-function processElement(n1, n2, container, anchor) {
-  if (n1) {
+function processElement(prevVNode, nextVNode, container, anchor) {
+  if (prevVNode) {
     // 更新现有元素
-    patchElement(n1, n2)
+    patchElement(prevVNode, nextVNode)
   } else {
     // 挂载新元素
-    mountElement(n2, container, anchor)
+    mountElement(nextVNode, container, anchor)
   }
 }
 
-function patchElement(n1, n2) {
-  //如果n1存在,直接复用
-  n2.el = n1.el //直接复用旧元素的DOM引用
+function patchElement(prevVNode, nextVNode) {
+  //如果prevVNode存在,直接复用
+  nextVNode.el = prevVNode.el //直接复用旧元素的DOM引用
   //更新属性
-  patchProps(n1.props, n2.props, n2.el)
+  patchProps(prevVNode.props, nextVNode.props, nextVNode.el)
   //更新子节点（最复杂的部分）
-  patchChildren(n1, n2, n2.el)
+  patchChildren(prevVNode, nextVNode, nextVNode.el)
 }
 
 function mountElement(vnode, container, anchor) {
@@ -138,9 +152,9 @@ function mountChildren(children, container, anchor) {
   })
 }
 
-function patchChildren(n1, n2, container, anchor) {
-  const { shapeFlag: prevShapeFlag, children: c1 } = n1
-  const { shapeFlag, children: c2 } = n2
+function patchChildren(prevVNode, nextVNode, container, anchor) {
+  const { shapeFlag: prevShapeFlag, children: c1 } = prevVNode
+  const { shapeFlag, children: c2 } = nextVNode
   if (shapeFlag & ShapeFlags.TEXT_CHILDREN) {
 
     if (prevShapeFlag & ShapeFlags.ARRAY_CHILDREN) {
@@ -319,8 +333,8 @@ function unmountChildren(children) {
   })
 }
 
-function isSameVNode(n1, n2) {
-  return n1.type === n2.type
+function isSameVNode(prevVNode, nextVNode) {
+  return prevVNode.type === nextVNode.type
 }
 
 function getSequence(nums) {
@@ -361,3 +375,4 @@ function getSequence(nums) {
   }
   return result;
 }
+

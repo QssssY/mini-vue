@@ -1,6 +1,6 @@
-// import { createApp } from '../createApp';
 import { render } from '../render';
 import { h, Text, Fragment } from '../vnode';
+import { createApp } from '../createApp';
 
 function getTag(el) {
   return el.tagName.toLowerCase();
@@ -133,7 +133,7 @@ describe('mount', () => {
   });
 });
 
-/* describe('createApp', () => {
+describe('createApp', () => {
   test('createApp', () => {
     const Comp = {
       render() {
@@ -145,4 +145,3 @@ describe('mount', () => {
     expect(root.innerHTML).toBe('<div>createApp</div>');
   });
 });
- */

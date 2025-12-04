@@ -52,7 +52,7 @@ export function trigger(target, key) {
   }
   deps.forEach(effect => {
     if (effect.scheduler) {
-      effect.scheduler()// 如果有调度器，使用调度器
+      effect.scheduler(effect)// 如果有调度器，使用调度器
     } else {
       effect()// 否则直接执行 
     }

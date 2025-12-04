@@ -1,4 +1,4 @@
-import { isString, isNumber, isArray } from "../utils";
+import { isString, isNumber, isArray, isObject } from "../utils";
 
 export const ShapeFlags = {
   ELEMENT: 1, // 00000001
@@ -32,6 +32,7 @@ export function h(type, props, children) {
     shapeFlag = ShapeFlags.COMPONENT
   }
 
+
   if (isString(children) || isNumber(children)) {
     shapeFlag |= ShapeFlags.TEXT_CHILDREN
     children = children.toString()
@@ -46,5 +47,16 @@ export function h(type, props, children) {
     el: null,
     anchor: null,
     key: props && props.key,
+    component: null, // 组件的instance
   }
+}
+
+export function normalizeVNode(result) {
+  if (isArray(result)) {
+    return h(Fragment, null, result)
+  }
+  if (isObject(result)) {
+    return result
+  }
+  return h(Text, null, result.toString())
 }

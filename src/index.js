@@ -1,94 +1,95 @@
-import { reactive } from './reacitve/reactive';
-import { effect } from './reacitve/effect';
-import { ref } from './reacitve/ref';
-import { computed } from './reacitve/computed';
+import { effect, ref, reactive } from "./reactive";
+import { h, render, createApp, nextTick } from './runtime';
 
-/* const observed = window.observed = reactive({
-  count: 0
+//简单测试
+/* const Comp = {
+  props: ['foo'],
+  render(ctx) {
+    return h('div', { class: 'a', id: ctx.bar }, ctx.foo);
+  },
+};
+
+const vnodeProps = {
+  foo: 'foo',
+  bar: 'bar',
+};
+
+const vnode1 = h(Comp, vnodeProps);
+render(vnode1, document.body); // 渲染为<div class="a" bar="bar">foo</div>` */
+
+//主动更新
+createApp({
+  setup() {
+    const count = ref(0);
+    const add = () => {
+      count.value++;
+      count.value++;
+      count.value++;
+    };
+    return {
+      count,
+      add,
+    };
+  },
+  render(ctx) {
+    console.log('render');
+    return [
+      h('div', { id: 'div' }, ctx.count.value),
+      h(
+        'button',
+        {
+          id: 'btn',
+          onClick: ctx.add,
+        },
+        'add'
+      ),
+    ];
+  },
+}).mount(document.body);
+
+const div = document.getElementById('div');
+const btn = document.getElementById('btn');
+console.log(div.innerHTML);
+
+btn.click();
+console.log(div.innerHTML);
+
+nextTick(() => {
+  console.log(div.innerHTML);
 });
 
-effect(() => {
-  console.log('observed.count is:', observed.count);
-});
- */
-/*
- const observed = (window.observed = reactive([1, 2, 3]))
- effect(() => {
-   console.log('index 4 is', observed[4]);
- })
- effect(() => {
-   console.log('length is', observed.length);
- })*/
 
-/* const state = (window.state = reactive({ count: 0, name: 'Alice' }))
-
-// 外层 effect
-effect(() => {
-  console.log('外层:', state.count)
-
-  // 内层 effect
-  effect(() => {
-    console.log('内层:', state.name) // 只依赖 name
-  })
-}) */
-
-// const num = (window.num = ref(0))
-
-/* effect(() => {
-  console.log('this num is:', num.value);
-}) */
-/* const c = (window.c = computed({
-  get() {
-    console.log('getter');
-    return num.value * 2
+// 测试响应式系统
+/* const Child = {
+  props: ['foo'],
+  render(ctx) {
+    console.log('Child render', ctx.foo);
+    return h('div', { class: 'a', id: ctx.bar }, ctx.foo);
   },
-  set(newValue) {
-    num.value = newValue
-  }
-})) */
+};
 
-/* const count = (window.count = reactive({ value: 1 }))
-const double = computed(() => {
-  console.log('double computed')
-  return count.value * 2
-})
-const quadruple = computed(() => {
-  console.log('quadruple computed')
-  return double.value * 2
-})
+const Parent = {
+  setup() {
+    const vnodeProps = reactive({
+      foo: 'foo',
+      bar: 'bar',
+    });
 
-effect(() => {
-  console.log('Effect:', quadruple.value)
-})
+    const updateProps = () => {
+      console.log('开始更新数据...');
+      vnodeProps.foo = 'new foo value';
+    };
 
-console.log('--- 修改 count ---')
-// count.value = 2 // 观察是否所有计算属性都正确更新 */
-
-// 在调用 render 前添加检查
-
-import { render, h, Text, Fragment } from './runtime';
-const vnode = h(
-  'div',
-  {
-    class: 'a b',
-    style: {
-      border: '1px solid',
-      fontSize: '14px',
-    },
-    onClick: () => console.log('click'),
-    id: 'foo',
-    checked: '',
-    custom: false,
+    return { vnodeProps, updateProps };
   },
-  [
-    h('ul', null, [
-      h('li', { style: { color: 'red' } }, 1),
-      h('li', null, 2),
-      h('li', { style: { color: 'blue' } }, 3),
-      h(Fragment, null, [h('li', null, '4'), h('li')]),
-      h('li', null, [h(Text, null, 'hello world')]),
-    ]),
-  ]
-);
+  render(ctx) {
+    console.log('Parent render');
+    return [
+      h(Child, ctx.vnodeProps),
+      h('button', { onClick: ctx.updateProps }, '更新数据')
+    ];
+  },
+};
 
-render(vnode, document.body);
+render(h(Parent), document.body); */
+
