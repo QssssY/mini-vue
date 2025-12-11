@@ -1,5 +1,6 @@
 import { effect, ref, reactive } from "./reactive";
 import { h, render, createApp, nextTick } from './runtime';
+import { parse } from "./compiler";
 
 //简单测试
 /* const Comp = {
@@ -18,7 +19,7 @@ const vnode1 = h(Comp, vnodeProps);
 render(vnode1, document.body); // 渲染为<div class="a" bar="bar">foo</div>` */
 
 //主动更新
-createApp({
+/* createApp({
   setup() {
     const count = ref(0);
     const add = () => {
@@ -56,7 +57,7 @@ console.log(div.innerHTML);
 
 nextTick(() => {
   console.log(div.innerHTML);
-});
+}); */
 
 
 // 测试响应式系统
@@ -93,3 +94,5 @@ const Parent = {
 
 render(h(Parent), document.body); */
 
+
+console.log(parse('<div id = "foo" v-if = "ok">hello {{name}}</div>'));

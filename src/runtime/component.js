@@ -21,7 +21,7 @@ export function mountComponent(vnode, container, anchor) {
   updateComponentProps(instance, vnode)
 
   instance.setupState = originalComp.setup?.(instance.props, { attrs: instance.attrs }) || {}
-
+  //ctx是非响应式的
   instance.ctx = {
     ...instance.props,
     ...instance.setupState

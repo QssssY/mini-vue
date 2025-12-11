@@ -3,6 +3,7 @@ let isFlushing = false;    // 是否正在刷新队列
 const resolvedPromise = Promise.resolve();// 创建微任务
 let currentFlushPromise = null; // 是否正在刷新队列（防重）
 export function queueJob(job) {
+  // 关键：只有当队列为空或任务不在队列中时才添加
   if (!queue.length || !queue.includes(job)) {
     queue.push(job)
     queueFlush()
