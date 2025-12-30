@@ -1,0 +1,151 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <script src="../../dist/mini-vue.js"></script>
+</head>
+
+<body>
+  <div id="app"></div>
+  <script>
+    const { createApp, ref } = MiniVue
+    createApp({
+      template: `
+        Counter
+        <div>{{count.value}}</div>
+        <button @click="add">click</button>
+      `,
+      setup() {
+        const count = (window.count = ref(0))
+        const add = () => {
+          count.value++
+        }
+        return {
+          count,
+          add
+        }
+      }
+    }).mount('#app')
+  </script>
+</body>
+
+</html> -->
+
+<!-- <!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<script src="../../dist/mini-vue.js"></script>
+
+<body>
+  <div id="app">
+    Counter
+    <div>{{counter.value}}</div>
+    <button @click="add">click</button>
+  </div>
+  <script>
+    const {
+      createApp,
+      ref
+    } = MiniVue;
+
+    createApp({
+      setup() {
+        const counter = (window.counter = ref(0));
+        const add = () => counter.value++;
+        return {
+          counter,
+          add
+        }
+      }
+    }).mount('#app')
+  </script>
+</body>
+
+</html> -->
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <script src="../../dist/mini-vue.js"></script>
+</head>
+
+<body>
+  <div id="app">
+    <div>{{msg.value}}</div>
+  </div>
+  <script>
+    const {
+      createApp,
+      ref
+    } = MiniVue;
+    // 测试2: 带插值的组件
+    createApp({
+      setup() {
+        const msg = ref('Hello World');
+        return { msg };
+      }
+    }).mount('#app');
+  </script>
+</body>
+
+</html> -->
+
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <script src="../../dist/mini-vue.js"></script>
+</head>
+
+<body>
+  <div id="app"></div>
+  <script type="text/template" id="template">
+    Counter
+    <div>{{count.value}}</div>
+    <button @click="add">click</button>
+  </script>
+  <template id="my-template">
+    <div>Counter</div>
+    <div>{{count.value}}</div>
+    <button @click="add">click</button>
+  </template>
+  <script>
+    const { createApp, ref } = MiniVue
+    createApp({
+      template: '#my-template',
+      setup() {
+        const count = (window.count = ref(0))
+        const add = () => {
+          count.value++
+        }
+        return {
+          count,
+          add
+        }
+      }
+    }).mount('#app')
+  </script>
+</body>
+
+</html> -->

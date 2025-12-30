@@ -183,18 +183,19 @@ function parseAttribute(context) {
 
     return {
       type: NodeTypes.DIRECTIVE,
-      name: dirName,
+      name: dirName, // 指令名（'bind', 'on', 'model'等）
+      // arg：指令的属性名    
+      arg: argContent && {
+        type: NodeTypes.SIMPLE_EXPRESSION,
+        content: camelize(argContent), // 参数名驼峰化
+        isStatic: true, // 静态参数（不会变化）
+      }, // 表达式节点
       // exp：指令的表达式（Expression）
       exp: value && {
         type: NodeTypes.SIMPLE_EXPRESSION,
         content: value.content, // 表达式内容，如"data", "handler"
         isStatic: false, // 动态表达式（会变化）
-      }, // 表达式节点
-      arg: argContent && {
-        type: NodeTypes.SIMPLE_EXPRESSION,
-        content: camelize(argContent), // 参数名驼峰化
-        isStatic: true, // 静态参数（不会变化）
-      } // 表达式节点
+      }// 表达式节点
     }
   }
 
