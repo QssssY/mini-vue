@@ -108,44 +108,48 @@
 
 
 
-<!-- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
+  <title>v-for 修复测试</title>
   <script src="../../dist/mini-vue.js"></script>
 </head>
 
 <body>
-  <div id="app"></div>
-  <script type="text/template" id="template">
-    Counter
-    <div>{{count.value}}</div>
-    <button @click="add">click</button>
-  </script>
-  <template id="my-template">
-    <div>Counter</div>
-    <div>{{count.value}}</div>
-    <button @click="add">click</button>
-  </template>
+  <div id="app">
+    <div>{{test.value}}</div>
+    <input v-model="test.value">
+  </div>
+
   <script>
-    const { createApp, ref } = MiniVue
+
+    // 创建应用
+    const { createApp, reactive, ref } = MiniVue
+
     createApp({
-      template: '#my-template',
       setup() {
-        const count = (window.count = ref(0))
-        const add = () => {
-          count.value++
-        }
+        const items = reactive([
+          { name: 'foo' },
+          { name: 'bar' },
+          { name: 'baz' }
+        ])
+        const ok = ref(true)
+        const toggle = () => ok.value = !ok.value
+        const test = ref('hello')
         return {
-          count,
-          add
+          items,
+          ok,
+          toggle,
+          test
         }
       }
     }).mount('#app')
+
+
   </script>
 </body>
 
-</html> -->
+</html>

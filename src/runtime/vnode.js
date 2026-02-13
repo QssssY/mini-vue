@@ -58,5 +58,9 @@ export function normalizeVNode(result) {
   if (isObject(result)) {
     return result
   }
+  // 处理undefined和null的情况
+  if (result == null) {
+    return h(Text, null, '')
+  }
   return h(Text, null, result.toString())
 }

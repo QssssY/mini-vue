@@ -140,6 +140,9 @@ function mountElement(vnode, container, anchor) {
   } else if (shapeFlag & ShapeFlags.ARRAY_CHILDREN) {
     // 数组子节点：递归挂载每个子节点
     mountChildren(children, el)
+  } else if (children != null) {
+    // ✅ 处理单个VNode子节点（如Fragment、普通元素等）
+    patch(null, children, el)
   }
   // container.appendChild(el)
   container.insertBefore(el, anchor)

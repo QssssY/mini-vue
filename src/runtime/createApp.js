@@ -1,8 +1,10 @@
-import { isString } from "../utils"
+import { camelize, capitalize, isString } from "../utils"
 import { render } from "./render"
 import { h } from "./vnode"
 
+let components
 export function createApp(rootComponent) {
+  components = rootComponent.components || {}
   const app = {
     mount(rootContainer) {
       if (isString(rootContainer)) {
@@ -19,4 +21,14 @@ export function createApp(rootComponent) {
     }
   }
   return app
+}
+
+export function resolveComponent(name) {
+  return (
+    components &&
+    (components[name]
+      || components[camelize(name)]
+      || components[capitalize(camelize(name))]
+    )
+  )
 }
